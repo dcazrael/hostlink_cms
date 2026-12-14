@@ -3,6 +3,8 @@ import type { Block } from 'payload'
 import { homepageLink } from '@/fields/link'
 import { manualAnchorField } from '@/fields/pageAnchor'
 
+import { defaultPlans } from './Pricing/defaultPlans'
+
 const pricingStylePresetFieldOptions = [
   { label: '🟢 Style 1 - Emerald', value: 'style1' },
   { label: '🔵 Style 2 - Blue', value: 'style2' },
@@ -22,6 +24,7 @@ export const PricingBlock: Block = {
       required: true,
       minRows: 1,
       maxRows: 4,
+      defaultValue: defaultPlans,
       admin: {
         initCollapsed: true,
       },
@@ -70,8 +73,8 @@ export const PricingBlock: Block = {
                     {
                       name: 'price',
                       type: 'number',
-                      required: true,
                       admin: {
+                        description: 'Monthly price in yen. Leave blank for 個別見積もり.',
                         width: '35%',
                       },
                     },

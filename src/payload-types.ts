@@ -780,7 +780,10 @@ export interface PricingComponentBlock {
     planName: string;
     recommended?: boolean | null;
     planSub?: string | null;
-    price: number;
+    /**
+     * Monthly price in yen. Leave blank for 個別見積もり.
+     */
+    price?: number | null;
     priceDisclaimer?: string | null;
     stylePreset?: ('style1' | 'style2' | 'style3' | 'style4' | 'style5') | null;
     contents: {

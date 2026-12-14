@@ -24,7 +24,7 @@ export type PricingPlanCardProps = {
   planSub?: string | null
   recommended?: boolean | null
   stylePreset?: PricingPlanCardStylePreset | null
-  price: number
+  price?: number | null
   priceDisclaimer?: string | null
   contents?: PricingPlanCardContent[] | null
   cta?: PricingPlanCardCTA | null
@@ -101,7 +101,6 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
   contents,
   cta,
 }) => {
-  const formattedPrice = formatPrice(price)
   const stylePresetClassName = resolveStylePresetClassName(stylePreset)
 
   return (
@@ -159,7 +158,13 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
 
         <div className="pricing-card__price-wrap">
           <p className="pricing-card__price">
-            {formattedPrice} <span className="pricing-card__price-period">/月</span>
+            {price == null ? (
+              '個別見積もり'
+            ) : (
+              <>
+                {formatPrice(price)} <span className="pricing-card__price-period">/月</span>
+              </>
+            )}
           </p>
           {priceDisclaimer ? (
             <p className="pricing-card__price-disclaimer">{priceDisclaimer}</p>
