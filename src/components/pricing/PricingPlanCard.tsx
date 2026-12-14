@@ -1,5 +1,7 @@
 import * as React from 'react'
 import { ArrowRight, CircleCheckBig, CircleHelp, Mail, Phone, Star } from 'lucide-react'
+import type { Billing } from '@/blocks/Pricing/pricing'
+import type { AppLocale } from '@/i18n/config'
 import { LocalizedLink } from '@/components/LocalizedLink'
 import { cn } from '@/utilities/ui'
 
@@ -24,6 +26,10 @@ export type PricingPlanCardProps = {
   planSub?: string | null
   recommended?: boolean | null
   stylePreset?: PricingPlanCardStylePreset | null
+  billing?: Billing
+  locale?: AppLocale
+  highlighted?: boolean
+  priceLabel?: string
   price?: number | null
   priceDisclaimer?: string | null
   contents?: PricingPlanCardContent[] | null
@@ -96,16 +102,28 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
   planSub,
   recommended,
   stylePreset,
+  billing = 'monthly',
+  locale = 'ja',
+  highlighted,
+  priceLabel,
   price,
   priceDisclaimer,
   contents,
   cta,
 }) => {
+  const en = locale === 'en'
+  const period = billing === 'yearly' ? (en ? '/year' : '/年') : en ? '/month' : '/月'
   const stylePresetClassName = resolveStylePresetClassName(stylePreset)
 
   return (
     <div
-      className={cn('pricing-card', stylePresetClassName, recommended && 'pricing-card--featured')}
+      className={cn(
+        'pricing-card',
+        stylePresetClassName,
+        (highlighted || recommended) && 'pricing-card--featured',
+        highlighted &&
+          'max-2xl:order-first ring-4 ring-(--pricing-accent) ring-offset-4 ring-offset-background',
+      )}
     >
       <div className="pricing-card__surface">
         <div className="pricing-card__header">
@@ -115,12 +133,12 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
               <p className="pricing-card__plan-sub whitespace-pre-line">{planSub}</p>
             ) : null}
           </div>
-          {recommended ? (
+          {highlighted || recommended ? (
             <span className="pricing-card__chip">
               <div className="pricing-card__chip-icon-wrap">
                 <Star className="pricing-card__chip-icon" />
               </div>
-              <span>Popular</span>
+              <span>{highlighted ? (en ? 'Recommended' : 'おすすめ') : 'Popular'}</span>
             </span>
           ) : null}
         </div>
@@ -157,12 +175,18 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
         </ul>
 
         <div className="pricing-card__price-wrap">
-          <p className="pricing-card__price">
+          <p
+            className={cn(
+              'pricing-card__price',
+              price == null && 'text-2xl',
+              'tabular-nums text-center',
+            )}
+          >
             {price == null ? (
-              '個別見積もり'
+              (priceLabel ?? (en ? 'Request a quote' : '個別見積もり'))
             ) : (
               <>
-                {formatPrice(price)} <span className="pricing-card__price-period">/月</span>
+                {formatPrice(price)} <span className="pricing-card__price-period">{period}</span>
               </>
             )}
           </p>

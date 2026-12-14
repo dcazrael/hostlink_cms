@@ -776,12 +776,30 @@ export interface PricingComponentBlock {
    * If enabled, this section is used as an anchor target.
    */
   anchor?: boolean | null;
+  /**
+   * At this count and above, highlight the custom plan and stop estimating totals.
+   */
+  customFrom: number;
+  /**
+   * The highest matching minimum applies to all listings. Below the first minimum the discount is 0%.
+   */
+  discountTiers?:
+    | {
+        minListings: number;
+        discountPercent: number;
+        id?: string | null;
+      }[]
+    | null;
   plans: {
     planName: string;
     recommended?: boolean | null;
     planSub?: string | null;
     /**
-     * Monthly price in yen. Leave blank for 個別見積もり.
+     * Show a quote instead of a price and highlight this card at the custom threshold.
+     */
+    customPlan?: boolean | null;
+    /**
+     * Leave blank for 個別見積もり.
      */
     price?: number | null;
     priceDisclaimer?: string | null;
@@ -1887,12 +1905,21 @@ export interface FlowComponentBlockSelect<T extends boolean = true> {
  */
 export interface PricingComponentBlockSelect<T extends boolean = true> {
   anchor?: T;
+  customFrom?: T;
+  discountTiers?:
+    | T
+    | {
+        minListings?: T;
+        discountPercent?: T;
+        id?: T;
+      };
   plans?:
     | T
     | {
         planName?: T;
         recommended?: T;
         planSub?: T;
+        customPlan?: T;
         price?: T;
         priceDisclaimer?: T;
         stylePreset?: T;

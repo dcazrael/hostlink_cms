@@ -1,13 +1,16 @@
 'use client'
 
+import { parseListingCount } from '@/blocks/Pricing/pricing'
+import { getLocaleFromPathname } from '@/i18n/config'
+import { localizedHref } from '@/i18n/localizedHref'
 import { TurnstileChallenge } from '@/components/form/TurnstileChallenge'
 import { resolveLucideName } from '@/components/homepage/utils'
 import { LucideIconClient } from '@/components/LucideIcon/client'
 import RichText from '@/components/RichText'
 import { Button } from '@/components/ui/button'
 import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import { useRouter, useSearchParams } from 'next/navigation'
-import React, { useCallback, useRef, useState } from 'react'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import React, { useCallback, useEffect, useState } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
 
 import type { Form as FormType } from '@/payload-types'
@@ -66,7 +69,7 @@ export type FormBlockType = {
   blockType?: 'formBlock'
   enableIntro: boolean
   form: FormType
-  includePlanFromQueryParam?: boolean
+  contactForm?: boolean
   introContent?: DefaultTypedEditorState
 }
 
@@ -79,7 +82,7 @@ export const FormBlock: React.FC<
     enableIntro,
     form: formFromProps,
     form: { id: formID, confirmationMessage, confirmationType, redirect, submitButtonLabel } = {},
-    includePlanFromQueryParam = false,
+    contactForm = false,
     introContent,
   } = props
   const submitButtonIcon = (formFromProps as FormType & { submitButtonIcon?: unknown })
@@ -88,16 +91,14 @@ export const FormBlock: React.FC<
   const formHtmlId =
     typeof formID === 'number' || typeof formID === 'string' ? String(formID) : undefined
 
-  const formMethods = useForm<Record<string, unknown>>({
-    defaultValues: (formFromProps.fields ?? undefined) as unknown as
-      | Record<string, unknown>
-      | undefined,
-  })
+  // Field components provide their own defaults. The CMS field definitions are not form values.
+  const formMethods = useForm<Record<string, unknown>>()
   const {
     control,
     formState: { errors },
     handleSubmit,
     register,
+    setValue,
   } = formMethods
 
   const [isLoading, setIsLoading] = useState(false)
@@ -106,10 +107,24 @@ export const FormBlock: React.FC<
   const [honeypotValue, setHoneypotValue] = useState('')
   const [isCaptchaVisible, setIsCaptchaVisible] = useState(false)
   const [turnstileToken, setTurnstileToken] = useState('')
-  const startedAtRef = useRef<number>(Date.now())
+  const [startedAt] = useState(Date.now)
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''
   const router = useRouter()
   const searchParams = useSearchParams()
+  const pathname = usePathname() || '/'
+  const en = getLocaleFromPathname(pathname) === 'en'
+  // The seeded /contact page uses a generic Form block instead of a Contact block.
+  const isContact = contactForm || localizedHref(pathname, 'ja').replace(/\/$/, '') === '/contact'
+  const listings = isContact ? parseListingCount(searchParams?.get('listings')) : null
+  const listingsError = en
+    ? 'Enter the planned number of listings as a whole number of at least 1.'
+    : '運営予定の物件数を1以上の整数で入力してください。'
+
+  useEffect(() => {
+    // A same-page pricing link can update the query without remounting the form.
+    if (listings != null) setValue('listings', String(listings), { shouldValidate: true })
+  }, [listings, setValue])
+
   const isCaptchaError = Boolean(error?.message && /captcha/i.test(error.message))
 
   const handleTurnstileError = useCallback(() => {
@@ -143,15 +158,18 @@ export const FormBlock: React.FC<
           value,
         }))
         const planValue =
-          includePlanFromQueryParam && searchParams
-            ? (searchParams.get('plan') || '').trim().slice(0, 120)
-            : ''
+          isContact && searchParams ? (searchParams.get('plan') || '').trim().slice(0, 120) : ''
 
         if (planValue) {
           dataToSend.push({
             field: 'plan',
             value: planValue,
           })
+        }
+
+        const billing = isContact && searchParams?.get('billing')
+        if (billing === 'monthly' || billing === 'yearly') {
+          dataToSend.push({ field: 'billing', value: billing })
         }
 
         dataToSend.push(
@@ -161,7 +179,7 @@ export const FormBlock: React.FC<
           },
           {
             field: STARTED_AT_FIELD,
-            value: String(startedAtRef.current),
+            value: String(startedAt),
           },
           {
             field: TURNSTILE_TOKEN_FIELD,
@@ -266,13 +284,14 @@ export const FormBlock: React.FC<
     },
     [
       router,
+      startedAt,
       formID,
       redirect,
       confirmationType,
       honeypotValue,
       isCaptchaVisible,
       turnstileToken,
-      includePlanFromQueryParam,
+      isContact,
       searchParams,
     ],
   )
@@ -310,6 +329,7 @@ export const FormBlock: React.FC<
                 {formFromProps &&
                   formFromProps.fields &&
                   formFromProps.fields?.map((field, index) => {
+                    if (isContact && 'name' in field && field.name === 'listings') return null
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any
                     const Field: React.FC<any> = fields?.[field.blockType as keyof typeof fields]
                     if (Field) {
@@ -328,6 +348,38 @@ export const FormBlock: React.FC<
                     }
                     return null
                   })}
+                {isContact && (
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium" htmlFor={`${formHtmlId}-listings`}>
+                      {en ? 'Planned listings' : '運営予定の物件数'} *
+                    </label>
+                    <input
+                      id={`${formHtmlId}-listings`}
+                      className="h-10 w-full border-b border-input bg-transparent text-base focus-visible:border-ring focus-visible:outline-none aria-invalid:border-destructive"
+                      type="number"
+                      min={1}
+                      step={1}
+                      required
+                      inputMode="numeric"
+                      aria-invalid={Boolean(errors.listings)}
+                      aria-describedby={`${formHtmlId}-listings-help`}
+                      {...register('listings', {
+                        required: listingsError,
+                        validate: (value) => parseListingCount(value) !== null || listingsError,
+                      })}
+                    />
+                    <p id={`${formHtmlId}-listings-help`} className="text-sm text-muted-foreground">
+                      {en
+                        ? 'Include properties you plan to operate, even if they are not open yet.'
+                        : '開業前の物件も含め、ご依頼予定の件数をご入力ください。'}
+                    </p>
+                    {errors.listings && (
+                      <p role="alert" className="text-sm text-destructive">
+                        {listingsError}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {isCaptchaVisible ? (

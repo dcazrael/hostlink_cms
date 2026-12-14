@@ -15,6 +15,7 @@ import {
   beforeValidateFormSubmissionAntiSpam,
 } from './formSubmissionAntiSpamHooks'
 
+import { validateContactListings } from './validateContactListings'
 import { Page, Post } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 
@@ -178,7 +179,7 @@ export const plugins: Plugin[] = [
     formSubmissionOverrides: {
       hooks: {
         beforeChange: [beforeChangeStripFormSubmissionAntiSpamMetadata],
-        beforeValidate: [beforeValidateFormSubmissionAntiSpam],
+        beforeValidate: [beforeValidateFormSubmissionAntiSpam, validateContactListings],
       },
     },
   }),
