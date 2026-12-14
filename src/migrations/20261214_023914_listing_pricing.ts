@@ -66,25 +66,25 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
     ("_parent_id", "_order", "id", min_listings, discount_percent)
   SELECT p.id, t.pos, left(md5(p.id || ':tier:' || t.pos), 24), t.minimum, t.discount
   FROM "pages_blocks_pricing" p
-  CROSS JOIN (VALUES (1, 10, 5), (2, 30, 7), (3, 60, 9)) AS t(pos, minimum, discount);
+  CROSS JOIN (VALUES (1, 10, 5), (2, 30, 7), (3, 50, 8), (4, 60, 9)) AS t(pos, minimum, discount);
 
   INSERT INTO "landing_sections_blocks_pricing_discount_tiers"
     ("_parent_id", _locale, "_order", "id", min_listings, discount_percent)
   SELECT p.id, p._locale, t.pos, left(md5(p.id || ':tier:' || t.pos), 24), t.minimum, t.discount
   FROM "landing_sections_blocks_pricing" p
-  CROSS JOIN (VALUES (1, 10, 5), (2, 30, 7), (3, 60, 9)) AS t(pos, minimum, discount);
+  CROSS JOIN (VALUES (1, 10, 5), (2, 30, 7), (3, 50, 8), (4, 60, 9)) AS t(pos, minimum, discount);
 
   INSERT INTO "_pages_v_blocks_pricing_discount_tiers"
     ("_parent_id", "_order", "_uuid", min_listings, discount_percent)
   SELECT p.id, t.pos, left(md5(COALESCE(p._uuid, p.id::text) || ':tier:' || t.pos), 24), t.minimum, t.discount
   FROM "_pages_v_blocks_pricing" p
-  CROSS JOIN (VALUES (1, 10, 5), (2, 30, 7), (3, 60, 9)) AS t(pos, minimum, discount);
+  CROSS JOIN (VALUES (1, 10, 5), (2, 30, 7), (3, 50, 8), (4, 60, 9)) AS t(pos, minimum, discount);
 
   INSERT INTO "_landing_sections_v_blocks_pricing_discount_tiers"
     ("_parent_id", _locale, "_order", "_uuid", min_listings, discount_percent)
   SELECT p.id, p._locale, t.pos, left(md5(COALESCE(p._uuid, p.id::text) || ':tier:' || t.pos), 24), t.minimum, t.discount
   FROM "_landing_sections_v_blocks_pricing" p
-  CROSS JOIN (VALUES (1, 10, 5), (2, 30, 7), (3, 60, 9)) AS t(pos, minimum, discount);
+  CROSS JOIN (VALUES (1, 10, 5), (2, 30, 7), (3, 50, 8), (4, 60, 9)) AS t(pos, minimum, discount);
   `)
 }
 

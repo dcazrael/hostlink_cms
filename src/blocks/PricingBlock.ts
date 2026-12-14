@@ -4,7 +4,12 @@ import { homepageLink } from '@/fields/link'
 import { manualAnchorField } from '@/fields/pageAnchor'
 
 import { defaultPlans } from './Pricing/defaultPlans'
-import { defaultCustomFrom, defaultDiscountTiers } from './Pricing/pricing'
+import {
+  defaultCustomFrom,
+  defaultDiscountTiers,
+  type Tier,
+  validateDiscountTiers,
+} from './Pricing/pricing'
 
 const wholeNumber: NumberFieldSingleValidation = (value, { min, max, required }) => {
   if (value == null && !required) return true
@@ -50,13 +55,8 @@ export const PricingBlock: Block = {
       },
       validate: (rows, { siblingData }) => {
         if (!Array.isArray(rows)) return true
-        const limits = rows.map((row) => (row as { minListings: number }).minListings)
-        if (new Set(limits).size !== limits.length) return 'Each minimum must be unique.'
         const { customFrom } = siblingData as { customFrom?: number }
-        if (customFrom && limits.some((limit) => limit >= customFrom)) {
-          return 'Discounts must start below the custom quote threshold.'
-        }
-        return true
+        return validateDiscountTiers(rows as Tier[], customFrom)
       },
       fields: [
         {
