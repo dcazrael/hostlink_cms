@@ -12,7 +12,6 @@ export const defaultCustomPlan: PricingComponentBlock['plans'][number] = {
   planName: 'カスタムプラン',
   customPlan: true,
   planSub: '施設に合わせて対応内容をご提案します。',
-  stylePreset: 'style3',
   contents: [{ text: '対応範囲のご相談' }, { text: 'ご希望に応じたお見積もり' }],
   cta: { ...contact, label: '見積もりを相談する' },
 }

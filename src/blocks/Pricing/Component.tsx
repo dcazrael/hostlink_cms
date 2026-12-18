@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation'
 import React, { useId, useState } from 'react'
 
+import { SegmentedControl } from '@/components/ui/segmented-control'
 import { PricingPlanCard } from '@/components/pricing/PricingPlanCard'
 import {
   appendQueryParamsToHomepageHref,
@@ -70,7 +71,10 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
   const isCustomPlan = (plan: Plan) =>
     hasMarkedPlan ? Boolean(plan.customPlan) : plan.price == null
   // Older sections can have only priced cards. Still offer a route to a quote at the cutoff.
-  const visiblePlans = custom && !plans.some(isCustomPlan) ? [defaultCustomPlan] : plans
+  const visiblePlans =
+    custom && !plans.some(isCustomPlan)
+      ? [...plans, { ...defaultCustomPlan, stylePreset: plans.find((plan) => plan.stylePreset)?.stylePreset }]
+      : plans
   const discount = discountFor(count, block.discountTiers ?? defaultDiscountTiers)
   const yearly = billing === 'yearly'
 
@@ -88,13 +92,13 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
   return (
     <div className="pricing-section">
       <div className="mb-6 flex flex-col items-center gap-3">
-        <div className="flex flex-wrap items-center justify-center gap-4 rounded-3xl border border-border bg-card p-3 shadow-sm md:gap-6 md:px-6">
+        <div className="flex flex-wrap items-center justify-center gap-4 py-1 md:gap-6 md:px-6">
           <label className="flex items-center gap-3 text-sm font-semibold">
             {en ? 'Planned listings' : '運営予定の物件数'}
             <input
               aria-describedby={id}
               aria-invalid={invalid}
-              className="h-11 w-24 rounded-xl border border-input bg-background px-3 text-center text-lg tabular-nums focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-destructive"
+              className="h-11 w-24 rounded-xl border border-secondary/20 bg-secondary/10 font-bold text-secondary placeholder:text-secondary px-3 text-center text-lg tabular-nums focus-visible:outline-2 focus-visible:outline-ring aria-invalid:border-destructive"
               inputMode="numeric"
               onChange={(event) => setInput(event.target.value.normalize('NFKC'))}
               placeholder="1"
@@ -102,28 +106,30 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
               value={input}
             />
           </label>
-          <div
-            role="group"
-            aria-label={en ? 'Billing period' : 'お支払い方法'}
-            className="inline-flex rounded-full bg-background p-1 text-sm font-semibold"
-          >
-            {(['monthly', 'yearly'] as const).map((period) => (
-              <button
-                key={period}
-                type="button"
-                aria-pressed={billing === period}
-                onClick={() => setBilling(period)}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full px-4 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-secondary aria-pressed:text-secondary-foreground"
-              >
-                {period === 'monthly' ? (en ? 'Monthly' : '月払い') : en ? 'Yearly' : '年払い'}
-                {period === 'yearly' && (
-                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
-                    {en ? '1 month free' : '1か月分無料'}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl<Billing>
+            label={en ? 'Billing period' : 'お支払い方法'}
+            options={[
+              { value: 'monthly', label: en ? 'Monthly' : '月払い' },
+              { value: 'yearly', label: en ? 'Yearly' : '年払い' },
+            ]}
+            value={billing}
+            onValueChange={setBilling}
+          />
+        </div>
+        <div className="flex w-full max-w-md items-center gap-3 text-sm font-semibold tabular-nums text-secondary">
+          <span aria-hidden="true">1</span>
+          <input
+            type="range"
+            min={1}
+            max={customFrom}
+            step={1}
+            value={Math.min(count, customFrom)}
+            aria-label={en ? 'Listing count' : '物件数を調整'}
+            aria-valuetext={custom ? customFrom + '+' : String(count)}
+            className="h-11 min-w-0 flex-1 cursor-pointer accent-secondary focus-visible:outline-2 focus-visible:outline-ring"
+            onChange={(event) => setInput(event.currentTarget.value)}
+          />
+          <span aria-hidden="true">{customFrom}+</span>
         </div>
         <p
           id={id}
@@ -131,16 +137,14 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
           className={cn('text-center text-sm', invalid && 'text-destructive')}
         >
           {summary}
-          {!invalid && !custom && discount > 0 && (
-            <strong className="ml-2 rounded-full bg-accent px-3 py-1 text-accent-foreground">
-              {en ? `${discount}% off` : `物件数割引 ${discount}%`}
-            </strong>
-          )}
+          {yearly && !custom && !invalid && (en ? " · One month free" : "（1か月分無料）")}
         </p>
       </div>
       <div
         className={cn(
           'pricing-section__grid',
+          custom && 'gap-10 px-[5%] py-9',
+          visiblePlans.length === 2 && 'mx-auto max-w-4xl 2xl:grid-cols-2!',
           visiblePlans.length === 1
             ? 'pricing-section__grid--single'
             : 'pricing-section__grid--multi',
@@ -171,6 +175,7 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
               priceDisclaimer={priceLabel ? null : plan.priceDisclaimer}
               recommended={custom ? false : plan.recommended}
               highlighted={highlighted}
+              dimmed={unavailable}
               stylePreset={plan.stylePreset}
             />
           )

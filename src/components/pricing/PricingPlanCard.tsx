@@ -29,6 +29,7 @@ export type PricingPlanCardProps = {
   billing?: Billing
   locale?: AppLocale
   highlighted?: boolean
+  dimmed?: boolean
   priceLabel?: string
   price?: number | null
   priceDisclaimer?: string | null
@@ -105,6 +106,7 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
   billing = 'monthly',
   locale = 'ja',
   highlighted,
+  dimmed,
   priceLabel,
   price,
   priceDisclaimer,
@@ -121,8 +123,9 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
         'pricing-card',
         stylePresetClassName,
         (highlighted || recommended) && 'pricing-card--featured',
-        highlighted &&
-          'max-2xl:order-first ring-4 ring-(--pricing-accent) ring-offset-4 ring-offset-background',
+        'motion-safe:transition-[scale,opacity] motion-safe:duration-200',
+        highlighted && 'z-10 scale-110 max-2xl:order-first md:max-2xl:col-span-2 md:max-2xl:mx-auto md:max-2xl:w-1/2',
+        dimmed && 'opacity-50',
       )}
     >
       <div className="pricing-card__surface">
