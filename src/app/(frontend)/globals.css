@@ -122,8 +122,25 @@
     );
   }
 
-  .pricing-section {
+  .section-content {
     @apply mx-auto w-full max-w-7xl;
+  }
+
+  .section-content--narrow {
+    @apply max-w-4xl;
+  }
+
+  .section-content--medium {
+    @apply max-w-5xl;
+  }
+
+  /* Match the native drag target to the visible count pill, including at the endpoints. */
+  .listing-range::-webkit-slider-thumb {
+    @apply h-11 w-20 appearance-none;
+  }
+
+  .listing-range::-moz-range-thumb {
+    @apply h-11 w-20 border-0;
   }
 
   .pricing-section__grid {

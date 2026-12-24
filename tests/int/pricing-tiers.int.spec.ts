@@ -23,10 +23,11 @@ describe('Pricing tier validation', () => {
     expect(validateDiscountTiers([])).toBe(true)
   })
 
-  it('keeps the minimums unique and below the configured custom cutoff', () => {
+  it('allows a unique minimum up to the last priced count', () => {
     const tier = { minListings: 5, discountPercent: 5 }
     expect(validateDiscountTiers([tier, tier])).toContain('unique')
-    expect(validateDiscountTiers([tier], 5)).toContain('custom quote threshold')
+    expect(validateDiscountTiers([tier], 5)).toBe(true)
+    expect(validateDiscountTiers([tier], 4)).toContain('estimate limit')
   })
 
   it.each(['monthly', 'yearly'] as const)(

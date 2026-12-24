@@ -297,7 +297,7 @@ export const FormBlock: React.FC<
   )
 
   return (
-    <div className="lg:max-w-3xl px-0! md:px-4!">
+    <div className={contactForm ? 'w-full' : 'lg:max-w-3xl px-0! md:px-4!'}>
       {enableIntro && introContent && !hasSubmitted && (
         <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
       )}

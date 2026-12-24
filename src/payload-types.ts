@@ -777,7 +777,7 @@ export interface PricingComponentBlock {
    */
   anchor?: boolean | null;
   /**
-   * At this count and above, highlight the custom plan and stop estimating totals.
+   * The calculator stops here unless you mark a plan as custom. Above this count, that plan is highlighted instead.
    */
   customFrom: number;
   /**
@@ -795,7 +795,7 @@ export interface PricingComponentBlock {
     recommended?: boolean | null;
     planSub?: string | null;
     /**
-     * Show a quote instead of a price and highlight this card at the custom threshold.
+     * Show a quote instead of a price and highlight this card above the estimate limit.
      */
     customPlan?: boolean | null;
     /**

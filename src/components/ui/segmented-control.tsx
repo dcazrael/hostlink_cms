@@ -1,5 +1,6 @@
 'use client'
 
+import { buttonVariants } from '@/components/ui/button'
 import { cn } from '@/utilities/ui'
 
 type Option<T extends string> = { value: T; label: string }
@@ -21,13 +22,15 @@ export function SegmentedControl<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="relative grid grid-cols-2 rounded-xl bg-secondary/10 p-1 text-sm font-bold"
+      className="relative grid grid-cols-2 gap-1 rounded-full bg-background border-border border p-1"
     >
+      {/* One shared pill slides between segments; per-button backgrounds would swap in place. */}
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-secondary shadow-sm motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out',
-          value === options[1].value && 'translate-x-full',
+          'pointer-events-none absolute inset-y-1 left-1 w-[calc(50%_-_0.375rem)] rounded-full bg-primary',
+          'motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out',
+          value === options[1].value && 'translate-x-[calc(100%_+_0.25rem)]',
         )}
       />
       {options.map(({ value: period, label: text }) => (
@@ -36,7 +39,15 @@ export function SegmentedControl<T extends string>({
           type="button"
           aria-pressed={value === period}
           onClick={() => onValueChange(period)}
-          className="relative min-h-10 min-w-24 px-3 cursor-pointer rounded-lg text-secondary/80 hover:text-secondary focus-visible:outline-2 focus-visible:outline-ring aria-pressed:text-secondary-foreground aria-pressed:hover:text-secondary-foreground"
+          className={cn(
+            buttonVariants({ variant: 'ghost' }),
+            // Transition color only: buttonVariants' transition-all would
+            // cross-fade hover backgrounds, leaving a trailing ghost beside
+            // the sliding pill. Backgrounds snap; the pill carries the motion.
+            'rounded-full text-sm tracking-normal normal-case transition-[color]',
+            value === period &&
+              'text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground',
+          )}
         >
           {text}
         </button>

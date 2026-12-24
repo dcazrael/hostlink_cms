@@ -6,8 +6,9 @@ import { SectionShell, type SectionBackground } from '@/components/homepage/Sect
 import type { SectionLayoutBlock } from '@/components/homepage/types'
 import { resolveReadMoreHref } from '@/components/homepage/utils'
 import { LocalizedLink } from '@/components/LocalizedLink'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 import type { TranslateFn } from '@/i18n/createTranslator'
+import { cn } from '@/utilities/ui'
 
 export const SectionWrapper: React.FC<{
   anchor: string
@@ -44,7 +45,7 @@ export const SectionWrapper: React.FC<{
 
       <h2 className="whitespace-pre-line text-2xl font-semibold md:text-4xl">{block.heading}</h2>
       {block.subheading ? (
-        <p className="mt-3 max-w-[70ch] whitespace-pre-line text-muted-foreground">
+        <p className="mt-3 text-center whitespace-pre-line text-muted-foreground">
           {block.subheading}
         </p>
       ) : null}
@@ -54,11 +55,12 @@ export const SectionWrapper: React.FC<{
       </div>
 
       {readMoreHref ? (
-        <Button className="mt-6" size="sm" variant="outline">
-          <LocalizedLink href={readMoreHref}>
-            {t('homepage.section.readmore', '続きを読む')}
-          </LocalizedLink>
-        </Button>
+        <LocalizedLink
+          className={cn(buttonVariants({ size: 'sm', variant: 'outline' }), 'mt-6')}
+          href={readMoreHref}
+        >
+          {t('homepage.section.readmore', '続きを読む')}
+        </LocalizedLink>
       ) : null}
 
       <IconText

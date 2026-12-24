@@ -8,14 +8,6 @@ const contact = {
   icon: 'arrowRight',
 } as const
 
-export const defaultCustomPlan: PricingComponentBlock['plans'][number] = {
-  planName: 'カスタムプラン',
-  customPlan: true,
-  planSub: '施設に合わせて対応内容をご提案します。',
-  contents: [{ text: '対応範囲のご相談' }, { text: 'ご希望に応じたお見積もり' }],
-  cta: { ...contact, label: '見積もりを相談する' },
-}
-
 export const defaultPlans: PricingComponentBlock['plans'] = [
   {
     planName: '電話対応プラン',
@@ -31,5 +23,4 @@ export const defaultPlans: PricingComponentBlock['plans'] = [
     contents: [{ text: '電話対応プランの全サービス' }, { text: 'ゲストへのメッセージ返信' }],
     cta: { ...contact, label: '相談する' },
   },
-  defaultCustomPlan,
 ]

@@ -9,7 +9,7 @@ type Props = {
 
 export const TestimonialsBlockComponent: React.FC<Props> = ({ block }) => {
   return (
-    <div className="mx-auto w-full max-w-5xl">
+    <div className="section-content section-content--medium">
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {(block.items || []).map((item, index) => {
           return (

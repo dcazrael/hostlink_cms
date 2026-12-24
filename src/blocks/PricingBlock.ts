@@ -34,7 +34,7 @@ export const PricingBlock: Block = {
     manualAnchorField(),
     {
       name: 'customFrom',
-      label: 'Custom quote from (listings)',
+      label: 'Maximum listings for an estimate',
       type: 'number',
       defaultValue: defaultCustomFrom,
       min: 1,
@@ -42,7 +42,7 @@ export const PricingBlock: Block = {
       validate: wholeNumber,
       admin: {
         description:
-          'At this count and above, highlight the custom plan and stop estimating totals.',
+          'The calculator stops here unless you mark a plan as custom. Above this count, that plan is highlighted instead.',
       },
     },
     {
@@ -138,7 +138,7 @@ export const PricingBlock: Block = {
                   defaultValue: false,
                   admin: {
                     description:
-                      'Show a quote instead of a price and highlight this card at the custom threshold.',
+                      'Show a quote instead of a price and highlight this card above the estimate limit.',
                   },
                 },
                 {

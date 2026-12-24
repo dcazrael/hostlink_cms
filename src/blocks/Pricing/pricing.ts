@@ -18,7 +18,7 @@ export const validateDiscountTiers = (tiers: Tier[], customFrom = defaultCustomF
 
   for (const { minListings, discountPercent } of sorted) {
     if (minListings === previousMinimum) return 'Each minimum must be unique.'
-    if (minListings >= customFrom) return 'Discounts must start below the custom quote threshold.'
+    if (minListings > customFrom) return 'Discounts cannot start above the estimate limit.'
 
     // At n listings the extra discount applies to all n. It cannot exceed the
     // value of one listing at the previous rate. Rounding down preserves this order.

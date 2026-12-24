@@ -8,7 +8,7 @@ type Props = {
 
 export const FaqBlockComponent: React.FC<Props> = ({ block }) => {
   return (
-    <div className="mx-auto w-full max-w-4xl">
+    <div className="section-content section-content--narrow">
       <div className="space-y-3">
         {(block.items || []).map((item, index) => {
           return (

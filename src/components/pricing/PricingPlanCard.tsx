@@ -141,14 +141,14 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
               <div className="pricing-card__chip-icon-wrap">
                 <Star className="pricing-card__chip-icon" />
               </div>
-              <span>{highlighted ? (en ? 'Recommended' : 'おすすめ') : 'Popular'}</span>
+              <span>{highlighted ? (en ? 'Recommended' : 'おすすめ') : en ? 'Popular' : '人気'}</span>
             </span>
           ) : null}
         </div>
 
         <div className="pricing-card__divider" />
 
-        <p className="pricing-card__includes-label">Includes</p>
+        <p className="pricing-card__includes-label">{en ? 'Includes' : 'サービス内容'}</p>
 
         <ul className="pricing-card__list">
           {(contents || []).map((item, itemIndex) => {
@@ -163,7 +163,7 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
                 {hasTooltip ? (
                   <span className="pricing-card__tooltip-wrap">
                     <button
-                      aria-label={`More information about ${item.text}`}
+                      aria-label={en ? `More information about ${item.text}` : `${item.text}の詳細`}
                       className="pricing-card__tooltip-trigger"
                       type="button"
                     >

@@ -16,7 +16,7 @@ export const FlowBlockComponent: React.FC<Props> = ({ block }) => {
   const connectorCount = getFlowConnectorCount(steps.length)
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
+    <div className="section-content section-content--narrow">
       <article className="p-6">
         <ol className="space-y-8">
           {steps.map((step, index) => {

@@ -26,7 +26,7 @@ export const GridBlockComponent: React.FC<Props> = ({ block }) => {
   const gridClass = COLUMN_CLASSES[columns] || COLUMN_CLASSES['3']
 
   return (
-    <div className="mx-auto w-full max-w-7xl">
+    <div className="section-content">
       <div className={`grid gap-4 ${gridClass}`}>
         {(items || []).map((item: GridItem, index: number) => {
           const iconName = resolveLucideName(item.icon)

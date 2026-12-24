@@ -9,6 +9,12 @@ afterEach(() => {
   cleanup()
 })
 
+const customPlan = {
+  ...defaultPlans[0],
+  planName: 'カスタムプラン',
+  customPlan: true,
+}
+
 const block: PricingComponentBlock = {
   blockType: 'pricing',
   customFrom: 100,
@@ -55,7 +61,7 @@ describe('Pricing plan options', () => {
           plans: [
             { ...defaultPlans[0], price: 0 },
             { ...defaultPlans[1], price: 18000 },
-            { ...defaultPlans[2], price: null },
+            { ...customPlan, price: null },
           ],
         }}
       />,
@@ -73,7 +79,7 @@ describe('Pricing plan options', () => {
   it('also supports an omitted price on a new custom card', () => {
     render(
       <PricingBlockComponent
-        block={{ blockType: 'pricing', customFrom: 100, plans: [defaultPlans[2]] }}
+        block={{ blockType: 'pricing', customFrom: 100, plans: [customPlan] }}
       />,
     )
     expect(screen.getByText('個別見積もり')).toBeTruthy()
@@ -87,7 +93,7 @@ describe('Listing calculator', () => {
     plans: [
       { ...defaultPlans[0], price: 1230, recommended: true },
       { ...defaultPlans[1], price: 2000 },
-      { ...defaultPlans[2], price: 7777 },
+      { ...customPlan, price: 7777 },
     ],
   }
 
@@ -105,6 +111,7 @@ describe('Listing calculator', () => {
     ['59', '￥66,760'],
     ['60', '￥67,150'],
     ['99', '￥110,810'],
+    ['100', '￥111,930'],
   ])('prices all %s listings using one matching tier', (count, price) => {
     render(<PricingBlockComponent block={calculator} />)
     enter(count)
@@ -129,19 +136,19 @@ describe('Listing calculator', () => {
     expect(screen.getByText('￥12,850')).toBeTruthy()
   })
 
-  it('switches the highlight to custom and removes numeric estimates at and above 100', () => {
+  it('switches the highlight to custom and removes numeric estimates above 100', () => {
     const { container } = render(<PricingBlockComponent block={calculator} />)
-    for (const count of ['100', '101']) {
+    for (const count of ['101', '125']) {
       enter(count)
       expect(screen.queryByText(/￥/)).toBeNull()
-      expect(screen.queryByText('Popular')).toBeNull()
+      expect(screen.queryByText('人気')).toBeNull()
       const featured = container.querySelectorAll('.pricing-card--featured')
       expect(featured).toHaveLength(1)
       expect(featured[0].textContent).toContain('カスタムプラン')
       expect(featured[0].querySelector('a')?.getAttribute('href')).toContain('listings=' + count)
     }
-    enter('99')
-    expect(screen.getByText('Popular')).toBeTruthy()
+    enter('100')
+    expect(screen.getByText('人気')).toBeTruthy()
     expect(screen.queryByText('おすすめ')).toBeNull()
   })
 
@@ -157,7 +164,7 @@ describe('Listing calculator', () => {
     const view = render(<PricingBlockComponent block={custom} />)
     enter('5')
     expect(screen.getByText('￥8,500')).toBeTruthy()
-    enter('8')
+    enter('9')
     expect(screen.getByText('おすすめ')).toBeTruthy()
     view.rerender(<PricingBlockComponent block={{ ...calculator, discountTiers: [] }} />)
     enter('10')
@@ -177,10 +184,17 @@ describe('Listing calculator', () => {
   })
 })
 
-it('offers a quote at the cutoff even on a legacy section with no custom card', () => {
-  render(<PricingBlockComponent block={block} />)
-  fireEvent.change(screen.getByRole('textbox'), { target: { value: '100' } })
-  expect(screen.getByText('おすすめ')).toBeTruthy()
+it('caps both controls and the CTA without inferring a custom plan from a missing price', () => {
+  const { container } = render(
+    <PricingBlockComponent
+      block={{ ...block, plans: [...block.plans, { planName: 'Other', contents: [] }] }}
+    />,
+  )
+  expect(screen.getByRole('slider').getAttribute('max')).toBe('100')
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: '125' } })
+  expect((screen.getByRole('textbox') as HTMLInputElement).value).toBe('100')
+  expect(container.querySelector('.pricing-card--featured')).toBeNull()
+  expect(container.querySelectorAll('.pricing-card')).toHaveLength(2)
   expect(screen.getByRole('link').getAttribute('href')).toContain('listings=100')
-  expect(screen.queryByText(/￥/)).toBeNull()
+  expect(screen.getByText('￥273,000')).toBeTruthy()
 })
