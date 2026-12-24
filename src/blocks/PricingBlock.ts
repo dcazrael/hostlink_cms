@@ -7,6 +7,7 @@ import { defaultPlans } from './Pricing/defaultPlans'
 import {
   defaultCustomFrom,
   defaultDiscountTiers,
+  defaultSliderMax,
   type Tier,
   validateDiscountTiers,
 } from './Pricing/pricing'
@@ -43,6 +44,18 @@ export const PricingBlock: Block = {
       admin: {
         description:
           'The calculator stops here unless you mark a plan as custom. Above this count, that plan is highlighted instead.',
+      },
+    },
+    {
+      name: 'sliderMax',
+      label: 'Slider maximum (listings)',
+      type: 'number',
+      defaultValue: defaultSliderMax,
+      min: 1,
+      validate: wholeNumber,
+      admin: {
+        description:
+          'How far the listing slider can be dragged; defaults to 50. Typed counts can still go higher, and the estimate limit still decides when a custom plan takes over.',
       },
     },
     {

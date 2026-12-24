@@ -4,6 +4,7 @@ export type Billing = 'monthly' | 'yearly'
 export type Tier = NonNullable<PricingComponentBlock['discountTiers']>[number]
 
 export const defaultCustomFrom = 100
+export const defaultSliderMax = 50
 export const defaultDiscountTiers: Tier[] = [
   { minListings: 10, discountPercent: 5 },
   { minListings: 30, discountPercent: 7 },

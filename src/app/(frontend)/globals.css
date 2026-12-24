@@ -259,11 +259,7 @@
   }
 
   .pricing-card__surface {
-    @apply flex flex-1 flex-col rounded-3xl border p-6 md:p-10 border-(--pricing-border) bg-linear-to-tr from-50% to-100% from-card to-(--pricing-surface) drop-shadow-lg;
-  }
-
-  .pricing-card--featured .pricing-card__surface {
-    @apply pt-10;
+    @apply flex flex-1 flex-col rounded-3xl border p-6 pt-10 md:p-10 border-(--pricing-border) bg-linear-to-tr from-50% to-100% from-card to-(--pricing-surface) drop-shadow-lg;
   }
 
   .pricing-card__header {
@@ -350,7 +346,7 @@
   }
 
   .pricing-card__price {
-    @apply text-2xl lg:text-4xl font-semibold;
+    @apply min-h-9 text-2xl lg:min-h-12 lg:text-4xl font-semibold;
     color: color-mix(in oklch, var(--pricing-accent) 65%, var(--pricing-surface-foreground));
     overflow-wrap: anywhere;
   }

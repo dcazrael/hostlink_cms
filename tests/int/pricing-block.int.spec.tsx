@@ -187,7 +187,11 @@ describe('Listing calculator', () => {
 it('caps both controls and the CTA without inferring a custom plan from a missing price', () => {
   const { container } = render(
     <PricingBlockComponent
-      block={{ ...block, plans: [...block.plans, { planName: 'Other', contents: [] }] }}
+      block={{
+        ...block,
+        sliderMax: 200,
+        plans: [...block.plans, { planName: 'Other', contents: [] }],
+      }}
     />,
   )
   expect(screen.getByRole('slider').getAttribute('max')).toBe('100')
@@ -197,4 +201,54 @@ it('caps both controls and the CTA without inferring a custom plan from a missin
   expect(container.querySelectorAll('.pricing-card')).toHaveLength(2)
   expect(screen.getByRole('link').getAttribute('href')).toContain('listings=100')
   expect(screen.getByText('￥273,000')).toBeTruthy()
+})
+
+describe('Listing slider range', () => {
+  const slider = () => screen.getByRole('slider') as HTMLInputElement
+  const enter = (value: string) =>
+    fireEvent.change(screen.getByRole('textbox'), { target: { value } })
+  const drag = (value: string) => fireEvent.change(slider(), { target: { value } })
+  const withCustomPlan: PricingComponentBlock = {
+    ...block,
+    plans: [{ ...defaultPlans[0], price: 1230 }, { ...customPlan, price: null }],
+  }
+
+  it('defaults to a maximum of 50', () => {
+    render(<PricingBlockComponent block={block} />)
+    expect(slider().max).toBe('50')
+    expect(screen.getByText('50')).toBeTruthy()
+  })
+
+  it('stops at its own maximum while typed counts still reach the estimate limit', () => {
+    render(<PricingBlockComponent block={{ ...block, sliderMax: 20 }} />)
+    expect(slider().max).toBe('20')
+    enter('80')
+    expect(slider().value).toBe('20')
+    expect(screen.getByRole('link').getAttribute('href')).toContain('listings=80')
+  })
+
+  it('leaves the custom plan to typed counts when the slider stops at the estimate limit', () => {
+    const { container } = render(
+      <PricingBlockComponent block={{ ...withCustomPlan, sliderMax: 50 }} />,
+    )
+    expect(slider().max).toBe('50')
+    expect(screen.getByText('50')).toBeTruthy()
+    drag('50')
+    expect(container.querySelector('.pricing-card--featured')).toBeNull()
+    enter('101')
+    expect(container.querySelectorAll('.pricing-card--featured')).toHaveLength(1)
+    expect(screen.getByText('101件以上は個別にお見積もりします。')).toBeTruthy()
+  })
+
+  it('reaches the custom plan by dragging when the slider extends past the estimate limit', () => {
+    const { container } = render(
+      <PricingBlockComponent block={{ ...withCustomPlan, customFrom: 30, sliderMax: 50 }} />,
+    )
+    expect(slider().max).toBe('50')
+    expect(screen.getByText('50+')).toBeTruthy()
+    drag('31')
+    expect(container.querySelectorAll('.pricing-card--featured')).toHaveLength(1)
+    expect(slider().getAttribute('aria-valuetext')).toBe('31+')
+    expect(screen.getByText('31件以上は個別にお見積もりします。')).toBeTruthy()
+  })
 })
