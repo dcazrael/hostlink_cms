@@ -781,6 +781,10 @@ export interface PricingComponentBlock {
    */
   customFrom: number;
   /**
+   * How far the listing slider can be dragged; defaults to 50. Typed counts can still go higher, and the estimate limit still decides when a custom plan takes over.
+   */
+  sliderMax?: number | null;
+  /**
    * The highest matching minimum applies to all listings. Below the first minimum the discount is 0%.
    */
   discountTiers?:
@@ -1906,6 +1910,7 @@ export interface FlowComponentBlockSelect<T extends boolean = true> {
 export interface PricingComponentBlockSelect<T extends boolean = true> {
   anchor?: T;
   customFrom?: T;
+  sliderMax?: T;
   discountTiers?:
     | T
     | {

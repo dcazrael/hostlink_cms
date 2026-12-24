@@ -70,24 +70,33 @@ const formatPrice = (price: number): string =>
 
 const PricingPlanCTAButton: React.FC<{
   link?: PricingPlanCardCTA | null
-}> = ({ link }) => {
+  unavailable?: boolean
+}> = ({ link, unavailable }) => {
   if (!link?.href || !link.label) return null
 
   const variant = resolveCtaVariant(link.variant)
   const Icon = link.withIcon === false ? null : link.icon ? linkIconMap[link.icon] : ArrowRight
-
-  return (
-    <LocalizedLink
-      className={cn(
-        'pricing-card__cta',
-        variant === 'secondary' && 'pricing-card__cta--secondary',
-        variant === 'outline' && 'pricing-card__cta--outline',
-        variant === 'ghost' && 'pricing-card__cta--ghost',
-      )}
-      href={link.href}
-    >
+  const className = cn(
+    'pricing-card__cta',
+    variant === 'secondary' && 'pricing-card__cta--secondary',
+    variant === 'outline' && 'pricing-card__cta--outline',
+    variant === 'ghost' && 'pricing-card__cta--ghost',
+  )
+  const content = (
+    <>
       <span>{link.label}</span>
       {Icon ? <Icon className="pricing-card__cta-icon" /> : null}
+    </>
+  )
+
+  // Keep the footer's space without leaving an unavailable plan's CTA interactive.
+  return unavailable ? (
+    <div aria-hidden="true" className={cn(className, 'pointer-events-none!')}>
+      {content}
+    </div>
+  ) : (
+    <LocalizedLink className={className} href={link.href}>
+      {content}
     </LocalizedLink>
   )
 }
@@ -116,6 +125,7 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
   const en = locale === 'en'
   const period = billing === 'yearly' ? (en ? '/year' : '/年') : en ? '/month' : '/月'
   const stylePresetClassName = resolveStylePresetClassName(stylePreset)
+  const availabilityLabel = dimmed && priceLabel
 
   return (
     <div
@@ -123,9 +133,9 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
         'pricing-card',
         stylePresetClassName,
         (highlighted || recommended) && 'pricing-card--featured',
-        'motion-safe:transition-[scale,opacity] motion-safe:duration-200',
-        highlighted && 'z-10 scale-110 max-2xl:order-first md:max-2xl:col-span-2 md:max-2xl:mx-auto md:max-2xl:w-1/2',
-        dimmed && 'opacity-50',
+        'motion-safe:transition-[scale,opacity] motion-safe:duration-300 motion-safe:ease-in-out',
+        highlighted && 'z-10 scale-105',
+        dimmed && 'scale-95 opacity-50',
       )}
     >
       <div className="pricing-card__surface">
@@ -182,10 +192,13 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
             className={cn(
               'pricing-card__price',
               price == null && 'text-2xl',
+              availabilityLabel && 'grid place-items-center',
               'tabular-nums text-center',
             )}
           >
-            {price == null ? (
+            {availabilityLabel ? (
+              <span className="text-sm font-medium text-muted-foreground">{availabilityLabel}</span>
+            ) : price == null ? (
               (priceLabel ?? (en ? 'Request a quote' : '個別見積もり'))
             ) : (
               <>
@@ -194,11 +207,13 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
             )}
           </p>
           {priceDisclaimer ? (
-            <p className="pricing-card__price-disclaimer">{priceDisclaimer}</p>
+            <p className={cn('pricing-card__price-disclaimer', dimmed && 'invisible')}>
+              {priceDisclaimer}
+            </p>
           ) : null}
         </div>
       </div>
-      <PricingPlanCTAButton link={cta} />
+      <PricingPlanCTAButton link={cta} unavailable={dimmed} />
     </div>
   )
 }

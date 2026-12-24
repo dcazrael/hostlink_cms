@@ -17,6 +17,7 @@ import {
   type Billing,
   defaultCustomFrom,
   defaultDiscountTiers,
+  defaultSliderMax,
   discountFor,
   estimatePrice,
   parseListingCount,
@@ -63,7 +64,12 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
 
   const limit = block.customFrom ?? defaultCustomFrom
   const hasCustomPlan = plans.some((plan) => plan.customPlan)
-  const sliderMax = hasCustomPlan ? limit + 1 : limit
+  const configuredMax = block.sliderMax ?? defaultSliderMax
+  // Without a custom plan the calculator stops at the estimate limit, so the
+  // slider never reaches past it. With one, the configured maximum stands.
+  const sliderMax = hasCustomPlan ? configuredMax : Math.min(configuredMax, limit)
+  // First count that needs a quote, independent of where the slider ends.
+  const quoteFrom = limit + 1
   const updateCount = (value: string) => {
     const normalized = value.normalize('NFKC')
     const parsed = parseListingCount(normalized)
@@ -87,8 +93,8 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
     summary = en ? 'Enter a whole number of at least 1.' : '物件数は1以上の整数で入力してください。'
   } else if (custom) {
     summary = en
-      ? `Contact us for a quote for ${sliderMax}+ listings.`
-      : `${sliderMax}件以上は個別にお見積もりします。`
+      ? `Contact us for a quote for ${quoteFrom}+ listings.`
+      : `${quoteFrom}件以上は個別にお見積もりします。`
   }
 
   return (
@@ -116,7 +122,7 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
               step={1}
               value={sliderValue}
               aria-label={en ? 'Listing count' : '物件数を調整'}
-              aria-valuetext={custom ? sliderMax + '+' : String(count)}
+              aria-valuetext={custom ? quoteFrom + '+' : String(count)}
               className="listing-range absolute inset-0 h-full w-full cursor-grab appearance-none opacity-0 active:cursor-grabbing"
               onChange={(event) => setInput(event.currentTarget.value)}
             />
@@ -145,7 +151,7 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
           </div>
           <span aria-hidden="true">
             {sliderMax}
-            {hasCustomPlan && '+'}
+            {sliderMax > limit && '+'}
           </span>
         </div>
         <p
@@ -160,7 +166,6 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
       <div
         className={cn(
           'pricing-section__grid',
-          custom && 'gap-10 px-[5%] py-9',
           plans.length === 2 && '2xl:grid-cols-2!',
           plans.length === 1 ? 'pricing-section__grid--single' : 'pricing-section__grid--multi',
         )}
@@ -173,12 +178,14 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
               ? null
               : estimatePrice(plan.price, count, discount, billing)
           let priceLabel: string | undefined
-          if (unavailable) priceLabel = en ? `Up to ${limit} listings` : `${limit}件までが対象`
+          if (unavailable) {
+            priceLabel = en ? `Available for up to ${limit} listings` : `${limit}物件までご利用可能`
+          }
           if (invalid && !plan.customPlan && plan.price != null) priceLabel = '—'
           return (
             <PricingPlanCard
               key={plan.id || planIndex}
-              cta={unavailable ? null : resolvePricingPlanCta(plan, listings, billing, pathname)}
+              cta={resolvePricingPlanCta(plan, listings, billing, pathname)}
               contents={plan.contents}
               planName={plan.planName}
               planSub={plan.planSub}
@@ -186,7 +193,7 @@ export const PricingBlockComponent: React.FC<Props> = ({ block }) => {
               billing={billing}
               locale={locale}
               priceLabel={priceLabel}
-              priceDisclaimer={priceLabel ? null : plan.priceDisclaimer}
+              priceDisclaimer={priceLabel && !unavailable ? null : plan.priceDisclaimer}
               recommended={custom ? false : plan.recommended}
               highlighted={highlighted}
               dimmed={unavailable}
