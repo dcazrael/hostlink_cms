@@ -88,10 +88,8 @@ export const ContactBlockComponent: React.FC<Props> = ({ block }) => {
   const hasFooterContent = renderedFooterItems.length > 0
 
   return (
-    <div className="mx-auto w-full max-w-160 space-y-6 rounded-2xl border border-border bg-card p-6 md:p-8">
-      {form ? (
-        <EmbeddedFormBlock enableIntro={false} form={form} includePlanFromQueryParam />
-      ) : null}
+    <div className="section-content section-content--medium space-y-6 rounded-2xl border border-border bg-card p-6 md:p-8">
+      {form ? <EmbeddedFormBlock enableIntro={false} form={form} contactForm /> : null}
 
       {hasFooterContent ? (
         <div className="flex flex-col items-center space-y-4 border-t border-border pt-5">

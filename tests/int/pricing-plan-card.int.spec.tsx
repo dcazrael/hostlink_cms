@@ -43,7 +43,7 @@ describe('PricingPlanCard', () => {
 
     expect(screen.getByText('24時間電話対応プラン')).toBeTruthy()
     expect(screen.getByText('24時間電話対応をサポートします。')).toBeTruthy()
-    expect(screen.getByText('Includes')).toBeTruthy()
+    expect(screen.getByText('サービス内容')).toBeTruthy()
     expect(screen.getByText('￥3,000')).toBeTruthy()
     expect(screen.getByText('/月')).toBeTruthy()
   })
@@ -53,7 +53,13 @@ describe('PricingPlanCard', () => {
 
     const chip = container.querySelector('.pricing-card__chip')
     expect(chip).not.toBeNull()
+    expect(screen.getByText('人気')).toBeTruthy()
+  })
+
+  it('keeps the plan labels in English on English pages', () => {
+    render(<PricingPlanCard {...basePlan} recommended locale="en" />)
     expect(screen.getByText('Popular')).toBeTruthy()
+    expect(screen.getByText('Includes')).toBeTruthy()
   })
 
   it('applies the style preset class to the root card', () => {

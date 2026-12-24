@@ -19,7 +19,13 @@ export default defineConfig({
       },
       {
         optimizeDeps: {
-          include: ['msw-storybook-addon/csf3', 'msw/browser'],
+          include: [
+            'msw-storybook-addon/csf3',
+            'msw/browser',
+            'react-hook-form',
+            'lucide-react/dynamic',
+            '@payloadcms/richtext-lexical/react',
+          ],
         },
         plugins: [
           storybookTest({

@@ -1,5 +1,7 @@
 import * as React from 'react'
 import { ArrowRight, CircleCheckBig, CircleHelp, Mail, Phone, Star } from 'lucide-react'
+import type { Billing } from '@/blocks/Pricing/pricing'
+import type { AppLocale } from '@/i18n/config'
 import { LocalizedLink } from '@/components/LocalizedLink'
 import { cn } from '@/utilities/ui'
 
@@ -24,7 +26,12 @@ export type PricingPlanCardProps = {
   planSub?: string | null
   recommended?: boolean | null
   stylePreset?: PricingPlanCardStylePreset | null
-  price: number
+  billing?: Billing
+  locale?: AppLocale
+  highlighted?: boolean
+  dimmed?: boolean
+  priceLabel?: string
+  price?: number | null
   priceDisclaimer?: string | null
   contents?: PricingPlanCardContent[] | null
   cta?: PricingPlanCardCTA | null
@@ -96,17 +103,30 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
   planSub,
   recommended,
   stylePreset,
+  billing = 'monthly',
+  locale = 'ja',
+  highlighted,
+  dimmed,
+  priceLabel,
   price,
   priceDisclaimer,
   contents,
   cta,
 }) => {
-  const formattedPrice = formatPrice(price)
+  const en = locale === 'en'
+  const period = billing === 'yearly' ? (en ? '/year' : '/年') : en ? '/month' : '/月'
   const stylePresetClassName = resolveStylePresetClassName(stylePreset)
 
   return (
     <div
-      className={cn('pricing-card', stylePresetClassName, recommended && 'pricing-card--featured')}
+      className={cn(
+        'pricing-card',
+        stylePresetClassName,
+        (highlighted || recommended) && 'pricing-card--featured',
+        'motion-safe:transition-[scale,opacity] motion-safe:duration-200',
+        highlighted && 'z-10 scale-110 max-2xl:order-first md:max-2xl:col-span-2 md:max-2xl:mx-auto md:max-2xl:w-1/2',
+        dimmed && 'opacity-50',
+      )}
     >
       <div className="pricing-card__surface">
         <div className="pricing-card__header">
@@ -116,19 +136,19 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
               <p className="pricing-card__plan-sub whitespace-pre-line">{planSub}</p>
             ) : null}
           </div>
-          {recommended ? (
+          {highlighted || recommended ? (
             <span className="pricing-card__chip">
               <div className="pricing-card__chip-icon-wrap">
                 <Star className="pricing-card__chip-icon" />
               </div>
-              <span>Popular</span>
+              <span>{highlighted ? (en ? 'Recommended' : 'おすすめ') : en ? 'Popular' : '人気'}</span>
             </span>
           ) : null}
         </div>
 
         <div className="pricing-card__divider" />
 
-        <p className="pricing-card__includes-label">Includes</p>
+        <p className="pricing-card__includes-label">{en ? 'Includes' : 'サービス内容'}</p>
 
         <ul className="pricing-card__list">
           {(contents || []).map((item, itemIndex) => {
@@ -143,7 +163,7 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
                 {hasTooltip ? (
                   <span className="pricing-card__tooltip-wrap">
                     <button
-                      aria-label={`More information about ${item.text}`}
+                      aria-label={en ? `More information about ${item.text}` : `${item.text}の詳細`}
                       className="pricing-card__tooltip-trigger"
                       type="button"
                     >
@@ -158,8 +178,20 @@ export const PricingPlanCard: React.FC<PricingPlanCardProps> = ({
         </ul>
 
         <div className="pricing-card__price-wrap">
-          <p className="pricing-card__price">
-            {formattedPrice} <span className="pricing-card__price-period">/月</span>
+          <p
+            className={cn(
+              'pricing-card__price',
+              price == null && 'text-2xl',
+              'tabular-nums text-center',
+            )}
+          >
+            {price == null ? (
+              (priceLabel ?? (en ? 'Request a quote' : '個別見積もり'))
+            ) : (
+              <>
+                {formatPrice(price)} <span className="pricing-card__price-period">{period}</span>
+              </>
+            )}
           </p>
           {priceDisclaimer ? (
             <p className="pricing-card__price-disclaimer">{priceDisclaimer}</p>

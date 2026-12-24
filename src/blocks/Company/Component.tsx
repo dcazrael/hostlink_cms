@@ -8,7 +8,7 @@ type Props = {
 
 export const CompanyBlockComponent: React.FC<Props> = ({ block }) => {
   return (
-    <div className="mx-auto w-full max-w-4xl">
+    <div className="section-content section-content--medium">
       <article className="rounded-xl border border-border bg-background">
         <div className="grid grid-cols-[0.5fr_1fr] md:grid-cols-[12em_1fr] rounded-2xl w-full text-sm md:text-base">
           {block.companyName ? (

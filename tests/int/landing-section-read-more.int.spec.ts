@@ -163,7 +163,7 @@ describe('landing section read-more links', () => {
     ).toBeUndefined()
   })
 
-  it('renders a localized small outline read-more button for configured targets', () => {
+  it('renders one localized read-more link without a nested button', () => {
     render(
       React.createElement(SectionWrapper, {
         anchor: 'services',
@@ -180,11 +180,7 @@ describe('landing section read-more links', () => {
 
     expect(link.getAttribute('href')).toBe('/posts/news')
 
-    const button = link.parentElement
-
-    expect(button?.getAttribute('data-slot')).toBe('button')
-    expect(button?.className).toContain('border')
-    expect(button?.className).toContain('h-9')
+    expect(link.closest('button')).toBeNull()
   })
 
   it('does not render a read-more button without a valid target', () => {

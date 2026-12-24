@@ -122,8 +122,25 @@
     );
   }
 
-  .pricing-section {
+  .section-content {
     @apply mx-auto w-full max-w-7xl;
+  }
+
+  .section-content--narrow {
+    @apply max-w-4xl;
+  }
+
+  .section-content--medium {
+    @apply max-w-5xl;
+  }
+
+  /* Match the native drag target to the visible count pill, including at the endpoints. */
+  .listing-range::-webkit-slider-thumb {
+    @apply h-11 w-20 appearance-none;
+  }
+
+  .listing-range::-moz-range-thumb {
+    @apply h-11 w-20 border-0;
   }
 
   .pricing-section__grid {
@@ -245,6 +262,10 @@
     @apply flex flex-1 flex-col rounded-3xl border p-6 md:p-10 border-(--pricing-border) bg-linear-to-tr from-50% to-100% from-card to-(--pricing-surface) drop-shadow-lg;
   }
 
+  .pricing-card--featured .pricing-card__surface {
+    @apply pt-10;
+  }
+
   .pricing-card__header {
     @apply grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-1 min-h-24;
   }
@@ -254,7 +275,8 @@
   }
 
   .pricing-card__title {
-    @apply whitespace-pre-line break-keep text-center text-xl text-(--pricing-surface-foreground) xl:text-3xl;
+    @apply whitespace-pre-line text-balance text-center text-xl text-(--pricing-surface-foreground) xl:text-3xl;
+    overflow-wrap: anywhere;
   }
 
   .pricing-card__plan-sub {
@@ -324,11 +346,13 @@
   }
 
   .pricing-card__price-wrap {
-    @apply mx-auto mt-auto pt-8 text-(--pricing-soft-foreground);
+    @apply mx-auto mt-auto max-w-full pt-8 text-(--pricing-soft-foreground);
   }
 
   .pricing-card__price {
-    @apply text-4xl font-semibold text-(--pricing-accent);
+    @apply text-2xl lg:text-4xl font-semibold;
+    color: color-mix(in oklch, var(--pricing-accent) 65%, var(--pricing-surface-foreground));
+    overflow-wrap: anywhere;
   }
 
   .pricing-card__price-period {

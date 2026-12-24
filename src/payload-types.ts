@@ -776,11 +776,32 @@ export interface PricingComponentBlock {
    * If enabled, this section is used as an anchor target.
    */
   anchor?: boolean | null;
+  /**
+   * The calculator stops here unless you mark a plan as custom. Above this count, that plan is highlighted instead.
+   */
+  customFrom: number;
+  /**
+   * The highest matching minimum applies to all listings. Below the first minimum the discount is 0%.
+   */
+  discountTiers?:
+    | {
+        minListings: number;
+        discountPercent: number;
+        id?: string | null;
+      }[]
+    | null;
   plans: {
     planName: string;
     recommended?: boolean | null;
     planSub?: string | null;
-    price: number;
+    /**
+     * Show a quote instead of a price and highlight this card above the estimate limit.
+     */
+    customPlan?: boolean | null;
+    /**
+     * Leave blank for 個別見積もり.
+     */
+    price?: number | null;
     priceDisclaimer?: string | null;
     stylePreset?: ('style1' | 'style2' | 'style3' | 'style4' | 'style5') | null;
     contents: {
@@ -1884,12 +1905,21 @@ export interface FlowComponentBlockSelect<T extends boolean = true> {
  */
 export interface PricingComponentBlockSelect<T extends boolean = true> {
   anchor?: T;
+  customFrom?: T;
+  discountTiers?:
+    | T
+    | {
+        minListings?: T;
+        discountPercent?: T;
+        id?: T;
+      };
   plans?:
     | T
     | {
         planName?: T;
         recommended?: T;
         planSub?: T;
+        customPlan?: T;
         price?: T;
         priceDisclaimer?: T;
         stylePreset?: T;

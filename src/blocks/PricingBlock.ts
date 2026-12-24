@@ -1,7 +1,23 @@
-import type { Block } from 'payload'
+import type { Block, NumberFieldSingleValidation } from 'payload'
 
 import { homepageLink } from '@/fields/link'
 import { manualAnchorField } from '@/fields/pageAnchor'
+
+import { defaultPlans } from './Pricing/defaultPlans'
+import {
+  defaultCustomFrom,
+  defaultDiscountTiers,
+  type Tier,
+  validateDiscountTiers,
+} from './Pricing/pricing'
+
+const wholeNumber: NumberFieldSingleValidation = (value, { min, max, required }) => {
+  if (value == null && !required) return true
+  if (value == null || !Number.isSafeInteger(value)) return 'Enter a whole number.'
+  if (min != null && value < min) return `Enter at least ${min}.`
+  if (max != null && value > max) return `Enter no more than ${max}.`
+  return true
+}
 
 const pricingStylePresetFieldOptions = [
   { label: '🟢 Style 1 - Emerald', value: 'style1' },
@@ -17,11 +33,63 @@ export const PricingBlock: Block = {
   fields: [
     manualAnchorField(),
     {
+      name: 'customFrom',
+      label: 'Maximum listings for an estimate',
+      type: 'number',
+      defaultValue: defaultCustomFrom,
+      min: 1,
+      required: true,
+      validate: wholeNumber,
+      admin: {
+        description:
+          'The calculator stops here unless you mark a plan as custom. Above this count, that plan is highlighted instead.',
+      },
+    },
+    {
+      name: 'discountTiers',
+      type: 'array',
+      defaultValue: defaultDiscountTiers,
+      admin: {
+        description:
+          'The highest matching minimum applies to all listings. Below the first minimum the discount is 0%.',
+      },
+      validate: (rows, { siblingData }) => {
+        if (!Array.isArray(rows)) return true
+        const { customFrom } = siblingData as { customFrom?: number }
+        return validateDiscountTiers(rows as Tier[], customFrom)
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'minListings',
+              label: 'Minimum listings',
+              type: 'number',
+              min: 1,
+              required: true,
+              validate: wholeNumber,
+            },
+            {
+              name: 'discountPercent',
+              label: 'Discount (%)',
+              type: 'number',
+              min: 0,
+              max: 100,
+              required: true,
+              validate: wholeNumber,
+            },
+          ],
+        },
+      ],
+    },
+    {
       name: 'plans',
       type: 'array',
       required: true,
       minRows: 1,
       maxRows: 4,
+      defaultValue: defaultPlans,
       admin: {
         initCollapsed: true,
       },
@@ -65,13 +133,26 @@ export const PricingBlock: Block = {
                   type: 'textarea',
                 },
                 {
+                  name: 'customPlan',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  admin: {
+                    description:
+                      'Show a quote instead of a price and highlight this card above the estimate limit.',
+                  },
+                },
+                {
                   type: 'row',
                   fields: [
                     {
                       name: 'price',
+                      label: 'Monthly price per listing (¥)',
                       type: 'number',
-                      required: true,
+                      min: 0,
+                      validate: wholeNumber,
                       admin: {
+                        condition: (_, siblingData) => !siblingData?.customPlan,
+                        description: 'Leave blank for 個別見積もり.',
                         width: '35%',
                       },
                     },
